@@ -1,0 +1,18 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_middleware_1 = require("../middleware/auth.middleware");
+const task_controller_1 = require("../controllers/task.controller");
+const enums_1 = require("../constants/enums");
+const upload_middleware_1 = require("../middleware/upload.middleware");
+const taskRouter = (0, express_1.Router)();
+taskRouter.get('/', (0, auth_middleware_1.authMiddleware)(enums_1.Users.ADMIN), task_controller_1.getAllTasks);
+taskRouter.get('/user/:id', (0, auth_middleware_1.authMiddleware)(enums_1.Users.ADMIN), task_controller_1.getUserTasksByAdmin);
+taskRouter.get('/priority-counts', (0, auth_middleware_1.authMiddleware)(enums_1.Users.ADMIN), task_controller_1.getTaskPriorityCounts);
+taskRouter.get('/all-users-status-counts', (0, auth_middleware_1.authMiddleware)(enums_1.Users.ADMIN), task_controller_1.getAllUsersTaskStatusCounts);
+taskRouter.get('/get-tasks', (0, auth_middleware_1.authMiddleware)(enums_1.Users.USER), task_controller_1.getUserTasks);
+taskRouter.post('/create-task', (0, auth_middleware_1.authMiddleware)(enums_1.Users.USER), upload_middleware_1.upload.array(enums_1.FileFields.ATTACHMENTS), task_controller_1.createTask);
+taskRouter.put('/update-task/:id', (0, auth_middleware_1.authMiddleware)(enums_1.Users.USER), upload_middleware_1.upload.array(enums_1.FileFields.ATTACHMENTS), task_controller_1.updateTask);
+taskRouter.delete('/delete-task/:id', (0, auth_middleware_1.authMiddleware)(enums_1.Users.USER), task_controller_1.deleteTask);
+taskRouter.get('/status-counts', (0, auth_middleware_1.authMiddleware)(enums_1.Users.USER), task_controller_1.getTaskStatusCounts);
+exports.default = taskRouter;
