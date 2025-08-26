@@ -5,7 +5,7 @@ import {
     deleteTask,
     getAllTasks, getAllUsersTaskStatusCounts,
     getTaskPriorityCounts,
-    getTaskStatusCounts,
+    getTaskStatusCountsController,
     getUserTasks,
     getUserTasksByAdmin,
     updateTask
@@ -23,6 +23,6 @@ taskRouter.get('/get-tasks',authMiddleware(Users.USER),getUserTasks);
 taskRouter.post('/create-task', authMiddleware(Users.USER), upload.array(FileFields.ATTACHMENTS), createTask);
 taskRouter.put('/update-task/:id', authMiddleware(Users.USER), upload.array(FileFields.ATTACHMENTS), updateTask);
 taskRouter.delete('/delete-task/:id', authMiddleware(Users.USER), deleteTask);
-taskRouter.get('/status-counts', authMiddleware(Users.USER), getTaskStatusCounts);
+taskRouter.get('/status-counts', authMiddleware(Users.USER), getTaskStatusCountsController);
 
 export default taskRouter;

@@ -108,19 +108,16 @@ export const deleteTask = async (req: IRequest, res: Response, next: NextFunctio
 
 };
 
-export const getTaskStatusCounts = async (req: IRequest, res: Response, next: NextFunction) => {
+export const getTaskStatusCountsController = async (req: IRequest, res: Response, next: NextFunction) => {
     try {
         console.log(InfoMessages.TASK_STATUS_FETCHING_STARTED);
-
-        if (!req.user || !req.user.id) {
+        if (!req.user) {
             return res.status(HttpCodes.UNAUTHORIZED).json({
                 success: false,
                 message: "User authentication required"
             });
         }
-
         const counts = await getTaskStatusCountsService(req.user.id);
-
         console.log(InfoMessages.TASK_STATUS_FETCHED);
         res.status(HttpCodes.OK).json({
             success: true,
@@ -130,7 +127,6 @@ export const getTaskStatusCounts = async (req: IRequest, res: Response, next: Ne
     } catch (error) {
         console.error("Error fetching task status counts:", error);
         next(error);
-
     }
 };
 
@@ -138,9 +134,7 @@ export const getUserTasksByAdmin = async (req: IRequest, res: Response, next: Ne
     try {
         console.log(InfoMessages.TASK_FETCHING_STARTED_BY_ADMIN);
         console.log("User ID received:", req.params.id);
-
         const data = await getTasksByUserService(req.params.id);
-
         console.log("Tasks fetched:", data);
         console.log(InfoMessages.TASK_FETCHING_SUCCESSFUL_BY_ADMIN);
         res.send(data);
