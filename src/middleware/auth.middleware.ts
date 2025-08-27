@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import {IRequest} from "../constants/request";
-import {verifyToken} from "../services/jwt";
+import { IRequest } from "../constants/request";
+import { verifyToken } from "../services/jwt";
+import { findOneUserIdRepo } from "../data_access/user.repo";
 
 interface JwtPayload {
     id: string;
@@ -18,17 +19,25 @@ export const authMiddleware = (requiredRole?: 'admin' | 'user') => {
 
         try {
             const decoded = verifyToken(token) as JwtPayload;
-            req.user = decoded;
 
+            const exist = await findOneUserIdRepo({ _id: decoded.id });
+            if (!exist) {
+                return res.status(401).json({ message: 'User not found' });
+            }
             // Role check
             if (requiredRole) {
-                if (requiredRole === 'admin' && !decoded.isAdmin) {
+                if (requiredRole === 'admin' && !exist.isAdmin) {
                     return res.status(403).json({ message: 'Access denied: Admins only' });
                 }
-                if (requiredRole === 'user' && decoded.isAdmin) {
+                if (requiredRole === 'user' && exist.isAdmin) {
                     return res.status(403).json({ message: 'Access denied: Users only' });
                 }
             }
+            // Assign user to request
+            req.user = {
+                id: exist.id,
+                isAdmin: exist.isAdmin
+            };
 
             next();
         } catch (err) {

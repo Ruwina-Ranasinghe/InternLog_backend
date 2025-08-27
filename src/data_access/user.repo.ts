@@ -4,6 +4,9 @@ import {Users} from "../constants/enums";
 export const findOneUserRepo = (filters: any) => {
     return User.findOne(filters).exec();
 };
+export const findOneUserIdRepo = (id: any) =>{
+    return User.findOne(id).exec();
+}
 
 export const createUserRepo = (data:any) => {
     return new User(data).save();
