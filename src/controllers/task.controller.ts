@@ -1,4 +1,4 @@
-import {NextFunction,Response} from "express";
+import {Response} from "express";
 import {
     createTaskService,
     getUserTasksService,
@@ -14,7 +14,7 @@ import {
 import {IRequest} from "../constants/request";
 import {ErrorMessages, HttpCodes, InfoMessages} from "../constants/messages";
 
-export const createTask = async (req: IRequest, res: Response, next: NextFunction) => {
+export const createTaskController = async (req: IRequest, res: Response) => {
     try {
         console.log(InfoMessages.TASK_CREATION_STARTED);
         const attachments = (req.files as Express.Multer.File[] | undefined) || [];
@@ -23,33 +23,33 @@ export const createTask = async (req: IRequest, res: Response, next: NextFunctio
         console.log(InfoMessages.TASK_CREATION_SUCCESSFUL);
         res.send(data);
     } catch (e) {
-        next(e);
+        return res.send(e);
     }
 };
 
-export const getUserTasks = async (req: IRequest, res: Response, next: NextFunction) => {
+export const getUserTasksController = async (req: IRequest, res: Response) => {
     try {
         console.log(InfoMessages.TASK_FETCHING_STARTED);
         const data = await getUserTasksService(req.user.id);
         console.log(InfoMessages.TASK_FETCHING_SUCCESSFUL);
         res.send(data);
     } catch (e) {
-        next(e)
+        return res.send(e);
     }
 };
 
-export const getAllTasks = async (req: IRequest, res: Response, next: NextFunction) => {
+export const getAllTasksController = async (req: IRequest, res: Response) => {
     try {
         console.log(InfoMessages.TASK_FETCHING_STARTED_BY_ADMIN);
         const data = await getAllTasksService();
         console.log(InfoMessages.TASK_FETCHING_SUCCESSFUL_BY_ADMIN);
         res.send(data);
     } catch (e) {
-        next(e);
+        return res.send(e);
     }
 };
 
-export const updateTask = async (req: IRequest, res: Response, next: NextFunction) => {
+export const updateTaskController = async (req: IRequest, res: Response) => {
     try {
         console.log(InfoMessages.TASK_UPDATING_STARTED);
         const newFiles = (req.files as Express.Multer.File[] | undefined) || [];
@@ -85,11 +85,11 @@ export const updateTask = async (req: IRequest, res: Response, next: NextFunctio
         console.log(InfoMessages.TASK_UPDATED);
         res.send(data);
     } catch (e) {
-        next(e);
+        return res.send(e);
     }
 };
 
-export const deleteTask = async (req: IRequest, res: Response, next: NextFunction) => {
+export const deleteTaskController = async (req: IRequest, res: Response) => {
     try {
         console.log(InfoMessages.TASK_DELETING_STARTED);
         const data = await deleteTaskService(
@@ -103,12 +103,12 @@ export const deleteTask = async (req: IRequest, res: Response, next: NextFunctio
         }
         res.json({ message: InfoMessages.TASK_DELETE_SUCCESSFUL });
     } catch (e) {
-        next(e);
+        return res.send(e);
     }
 
 };
 
-export const getTaskStatusCountsController = async (req: IRequest, res: Response, next: NextFunction) => {
+export const getTaskStatusCountsController = async (req: IRequest, res: Response) => {
     try {
         console.log(InfoMessages.TASK_STATUS_FETCHING_STARTED);
         if (!req.user) {
@@ -124,13 +124,12 @@ export const getTaskStatusCountsController = async (req: IRequest, res: Response
             data: counts,
             message: "Task status counts fetched successfully"
         });
-    } catch (error) {
-        console.error("Error fetching task status counts:", error);
-        next(error);
+    } catch (e) {
+        return res.send(e);
     }
 };
 
-export const getUserTasksByAdmin = async (req: IRequest, res: Response, next: NextFunction) => {
+export const getUserTasksByAdminController = async (req: IRequest, res: Response) => {
     try {
         console.log(InfoMessages.TASK_FETCHING_STARTED_BY_ADMIN);
         console.log("User ID received:", req.params.id);
@@ -139,28 +138,28 @@ export const getUserTasksByAdmin = async (req: IRequest, res: Response, next: Ne
         console.log(InfoMessages.TASK_FETCHING_SUCCESSFUL_BY_ADMIN);
         res.send(data);
     } catch (e) {
-        next(e);
+        return res.send(e);
     }
 };
 
-export const getTaskPriorityCounts = async (req: IRequest, res: Response, next: NextFunction) => {
+export const getTaskPriorityCountsController = async (req: IRequest, res: Response) => {
     try {
         console.log(InfoMessages.PRIORITY_COUNTS_FETCHING_STARTED);
         const data = await getTaskPriorityCountsService();
         console.log(InfoMessages.PRIORITY_COUNTS_FETCHING_SUCCESS);
         res.send({ data });
     } catch (e) {
-        next(e);
+        return res.send(e);
     }
 };
 
-export const getAllUsersTaskStatusCounts = async (req: IRequest, res: Response, next: NextFunction) => {
+export const getAllUsersTaskStatusCountsController = async (req: IRequest, res: Response) => {
     try {
         console.log(InfoMessages.ALL_USERS_STATUS_COUNTS_FETCHING_STARTED);
         const data = await getAllUsersTaskStatusCountsService();
         console.log(InfoMessages.ALL_USERS_STATUS_COUNTS_FETCHING_SUCCESS);
         res.send({ data });
     } catch (e) {
-        next(e);
+        return res.send(e);
     }
 };

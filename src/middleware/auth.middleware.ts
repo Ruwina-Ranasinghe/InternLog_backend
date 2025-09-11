@@ -24,7 +24,6 @@ export const authMiddleware = (requiredRole?: 'admin' | 'user') => {
             if (!exist) {
                 return res.status(401).json({ message: 'User not found' });
             }
-            // Role check
             if (requiredRole) {
                 if (requiredRole === 'admin' && !exist.isAdmin) {
                     return res.status(403).json({ message: 'Access denied: Admins only' });
@@ -33,7 +32,6 @@ export const authMiddleware = (requiredRole?: 'admin' | 'user') => {
                     return res.status(403).json({ message: 'Access denied: Users only' });
                 }
             }
-            // Assign user to request
             req.user = {
                 id: exist.id,
                 isAdmin: exist.isAdmin

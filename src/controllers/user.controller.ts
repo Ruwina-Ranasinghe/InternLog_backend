@@ -3,7 +3,7 @@ import {IRequest} from "../constants/request";
 import {InfoMessages} from "../constants/messages";
 import {getAllUsersService} from "../services/user.service";
 
-export const getAllUsers = async (req: IRequest, res: Response, next: NextFunction) => {
+export const getAllUsersController = async (req: IRequest, res: Response) => {
     try {
         console.log(InfoMessages.USER_FETCHING_STARTED);
 
@@ -14,6 +14,6 @@ export const getAllUsers = async (req: IRequest, res: Response, next: NextFuncti
         console.log(InfoMessages.USER_FETCHING_SUCCESSFUL);
         res.send(data);
     } catch (e) {
-        next(e);
+        return res.send(e);
     }
 };
