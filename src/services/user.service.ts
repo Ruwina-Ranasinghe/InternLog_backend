@@ -1,5 +1,5 @@
 import {getAllUsersRepo} from "../data_access/user.repo";
 
-export const getAllUsersService = () => {
-    return getAllUsersRepo();
+export const getAllUsersService = (page: number, limit: number) => {
+    return getAllUsersRepo(page, limit);
 };
