@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { generateToken } from './jwt';
+import {generateAccessToken, generateRefreshToken} from './jwt.service';
 import {createUserRepo, findOneUserRepo} from "../data_access/user.repo";
 import {ErrorMessages,} from "../constants/messages";
 
@@ -22,17 +22,24 @@ export const registerUserService = async (data :any) => {
   };
 };
 
-export const loginUserService = async (data: any) => {
-  const user = await findOneUserRepo({ email: data.email});
+export const loginUserService = async (data: { email: string; password: string }) => {
+
+  const user = await findOneUserRepo({ email: data.email });
   if (!user) throw new Error(ErrorMessages.NO_USER_ACCOUNT_FOUND);
+
   const isMatch = await bcrypt.compare(data.password, user.password);
   if (!isMatch) throw new Error(ErrorMessages.INVALID_CREDENTIALS);
+
+  const payload = { id: user._id, isAdmin: user.isAdmin };
+  const accessToken = generateAccessToken(payload);
+  const refreshToken = await generateRefreshToken(user._id);
 
   return {
     id: user._id,
     name: user.name,
     email: user.email,
     isAdmin: user.isAdmin,
-    token: generateToken({ id: user._id, isAdmin: user.isAdmin })
+    accessToken,
+    refreshToken,
   };
 };

@@ -3,6 +3,7 @@ export class ErrorMessages {
     public static USER_ALREADY_EXIST = "User already exist";
     public static INVALID_CREDENTIALS = "Invalid password";
     public static TASK_NOT_FOUND = "Task not found"
+    public static REFRESH_TOKEN_NOT_FOUND = "Refresh token not found"
 }
 
 export class InfoMessages {
@@ -11,6 +12,8 @@ export class InfoMessages {
     public static USER_REGISTRATION_SUCCESSFUL = "User registration successful";
     public static USER_LOGIN_STARTED = "User login started";
     public static USER_LOGIN_SUCCESSFUL = "User login successful";
+    public static TOKEN_REFRESH_STARTED = "Token refresh started"
+    public static TOKEN_REFRESH_SUCCESSFUL = "Token refresh successful"
 
     public static USER_FETCHING_STARTED = "User fetching started";
     public static USER_FETCHING_SUCCESSFUL = "User fetching successful";
