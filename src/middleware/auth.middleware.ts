@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { IRequest } from "../constants/request";
-import {verifyAccessToken} from "../services/jwt.service";
+import {verifyAccessTokenService} from "../services/jwt.service";
 import { findOneUserIdRepo } from "../data_access/user.repo";
 
 interface JwtPayload {
@@ -18,7 +18,7 @@ export const authMiddleware = (requiredRole?: 'admin' | 'user') => {
         const token = authHeader.split(' ')[1];
 
         try {
-            const decoded = verifyAccessToken(token) as JwtPayload;
+            const decoded = verifyAccessTokenService(token) as JwtPayload;
 
             const exist = await findOneUserIdRepo({ _id: decoded.id });
             if (!exist) {

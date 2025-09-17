@@ -8,17 +8,17 @@ import {
 
 const ACCESS_TOKEN_SECRET = process.env.JWT_SECRET as string;
 if (!ACCESS_TOKEN_SECRET) throw new Error("JWT_SECRET is not defined");
-const ACCESS_TOKEN_EXPIRY = "15m";
+const ACCESS_TOKEN_EXPIRY = "1h";
 
 const REFRESH_TOKEN_SECRET = process.env.JWT_REFRESH_SECRET as string;
 if (!REFRESH_TOKEN_SECRET) throw new Error("JWT_REFRESH_SECRET is not defined");
-const REFRESH_TOKEN_EXPIRY = "7d";
+const REFRESH_TOKEN_EXPIRY = "30d";
 
-export const generateAccessToken = (payload: object) => {
+export const generateAccessTokenService = (payload: object) => {
   return jwt.sign(payload, ACCESS_TOKEN_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
 };
 
-export const generateRefreshToken = async (userId: string) => {
+export const generateRefreshTokenService = async (userId: string) => {
   const refreshTokenId = uuidv4();
   const refreshToken = jwt.sign(
       { refreshToken: refreshTokenId },
@@ -34,11 +34,11 @@ export const generateRefreshToken = async (userId: string) => {
   return refreshToken;
 };
 
-export const verifyAccessToken = (token: string) => {
+export const verifyAccessTokenService = (token: string) => {
   return jwt.verify(token, ACCESS_TOKEN_SECRET);
 };
 
-export const verifyRefreshToken = async (token: string) => {
+export const verifyRefreshTokenService = async (token: string) => {
   try {
     const decoded: any = jwt.verify(token, REFRESH_TOKEN_SECRET);
 
@@ -56,13 +56,19 @@ export const verifyRefreshToken = async (token: string) => {
   }
 };
 
-export const revokeRefreshToken = async (token: string) => {
+export const revokeRefreshTokenService = async (token: string) => {
   try {
-    const decoded: any = jwt.decode(token) as any;
+    const decoded: any = jwt.verify(token, REFRESH_TOKEN_SECRET);
+
     if (decoded?.refreshToken) {
-      await findOneAndDeleteUserRefreshTokenRepo({ refreshToken: decoded.refreshToken });
+      const deleted = await findOneAndDeleteUserRefreshTokenRepo({
+        refreshToken: decoded.refreshToken,
+      });
+      console.log("Deleted refresh token:", deleted);
     }
   } catch (err) {
     console.error("Failed to revoke refresh token", err);
+    throw new Error("Invalid or expired refresh token");
   }
 };
+

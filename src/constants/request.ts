@@ -5,4 +5,5 @@ export interface IRequest extends Request {
     task?: any;
     files?: any;
     log?: any;
+    refreshToken?: any;
 }

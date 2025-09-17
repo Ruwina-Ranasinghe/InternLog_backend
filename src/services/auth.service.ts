@@ -1,5 +1,10 @@
 import bcrypt from 'bcrypt';
-import {generateAccessToken, generateRefreshToken} from './jwt.service';
+import {
+  generateAccessTokenService,
+  generateRefreshTokenService,
+  revokeRefreshTokenService,
+  verifyRefreshTokenService
+} from './jwt.service';
 import {createUserRepo, findOneUserRepo} from "../data_access/user.repo";
 import {ErrorMessages,} from "../constants/messages";
 
@@ -31,8 +36,8 @@ export const loginUserService = async (data: { email: string; password: string }
   if (!isMatch) throw new Error(ErrorMessages.INVALID_CREDENTIALS);
 
   const payload = { id: user._id, isAdmin: user.isAdmin };
-  const accessToken = generateAccessToken(payload);
-  const refreshToken = await generateRefreshToken(user._id);
+  const accessToken = generateAccessTokenService(payload);
+  const refreshToken = await generateRefreshTokenService(user._id);
 
   return {
     id: user._id,
@@ -42,4 +47,22 @@ export const loginUserService = async (data: { email: string; password: string }
     accessToken,
     refreshToken,
   };
+};
+
+export const refreshTokenService = async (refreshToken: string) => {
+  if (!refreshToken) throw new Error(ErrorMessages.REFRESH_TOKEN_NOT_PROVIDED);
+
+  const userId = await verifyRefreshTokenService(refreshToken);
+  const user = await findOneUserRepo({ _id: userId });
+  if (!user) throw new Error(ErrorMessages.NO_USER_ACCOUNT_FOUND);
+
+  const payload = { id: user._id, isAdmin: user.isAdmin };
+
+  const newAccessToken = generateAccessTokenService(payload);
+
+  await revokeRefreshTokenService(refreshToken);
+
+  const newRefreshToken = await generateRefreshTokenService(user._id);
+
+  return { accessToken: newAccessToken, refreshToken: newRefreshToken };
 };
